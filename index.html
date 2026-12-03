@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Family Bill Tracker</title>
+<meta name="description" content="Keep track of your own bills. Everything stays on this phone.">
+<meta name="theme-color" content="#1d4ed8" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0f1115" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Bills">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="format-detection" content="telephone=no">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; connect-src 'self'; frame-src 'none'; object-src 'none'; base-uri 'self'; form-action 'none'">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<style>
+:root {
+  --bg: #f6f7fb; --card: #ffffff; --text: #111827; --muted: #4b5563; --line: #d9dde6;
+  --brand: #1d4ed8; --brand-ink: #ffffff; --soft: #e8eefc;
+  --bad: #b91c1c; --bad-soft: #fdecec; --warn: #9a5b00; --warn-soft: #fff4e0;
+  --ok: #15803d; --ok-soft: #e7f6ec; --info-soft: #eef2ff;
+  --radius: 14px; --tabh: 64px;
+  color-scheme: light dark;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #0f1115; --card: #1a1d24; --text: #f3f4f6; --muted: #b6bcc8; --line: #333846;
+    --brand: #7aa2ff; --brand-ink: #0b1020; --soft: #1e2840;
+    --bad: #ff8a8a; --bad-soft: #3a1c1c; --warn: #ffc266; --warn-soft: #3a2c14;
+    --ok: #6fdc8c; --ok-soft: #173222; --info-soft: #1c2238;
+  }
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text);
+  font: 17px/1.45 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  padding-bottom: calc(var(--tabh) + env(safe-area-inset-bottom) + 16px);
+  overflow-x: hidden;
+}
+h1, h2, h3 { line-height: 1.2; margin: 0 0 8px; }
+h1 { font-size: 22px; } h2 { font-size: 20px; } h3 { font-size: 17px; }
+p { margin: 6px 0; }
+a { color: var(--brand); }
+.top { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: calc(10px + env(safe-area-inset-top)) 16px 8px; border-bottom: 1px solid var(--line); }
+.top h1 { margin: 0; }
+main { padding: 12px 12px 0; max-width: 720px; margin: 0 auto; }
+.banner { background: var(--bad-soft); color: var(--bad); border: 2px solid var(--bad); border-radius: var(--radius); margin: 10px 12px 0; padding: 12px 14px; font-weight: 600; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; margin: 0 0 12px; }
+.card.soft { background: var(--info-soft); }
+.muted { color: var(--muted); } .small { font-size: 15px; } .center { text-align: center; }
+.row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+.row > .grow { flex: 1 1 140px; min-width: 0; }
+.stack > * + * { margin-top: 8px; }
+.stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.stat { border-radius: 12px; padding: 10px; background: var(--soft); min-height: 72px; border: 0; color: var(--text); font: inherit; text-align: left; }
+.stat b { display: block; font-size: 26px; line-height: 1.1; }
+.stat.bad { background: var(--bad-soft); } .stat.bad b { color: var(--bad); }
+.stat.warn { background: var(--warn-soft); } .stat.warn b { color: var(--warn); }
+.stat.wide { grid-column: 1 / -1; }
+button, .btn {
+  font: inherit; font-size: 17px; min-height: 48px; padding: 10px 16px; border-radius: 12px; border: 1px solid var(--line);
+  background: var(--card); color: var(--text); cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  max-width: 100%; text-align: center; touch-action: manipulation;
+}
+button.primary, .btn.primary { background: var(--brand); color: var(--brand-ink); border-color: var(--brand); font-weight: 600; }
+button.danger, .btn.danger { color: var(--bad); border-color: var(--bad); }
+button.block, .btn.block { width: 100%; }
+button.link { border: 0; background: none; color: var(--brand); padding: 10px 6px; min-height: 48px; }
+button:disabled { opacity: .55; cursor: default; }
+button:focus-visible, .btn:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 3px solid var(--brand); outline-offset: 2px; }
+label { display: block; font-weight: 600; margin: 12px 0 4px; }
+label.check { display: flex; gap: 10px; align-items: center; font-weight: 500; min-height: 48px; margin: 6px 0; }
+label.check input { width: 24px; height: 24px; flex: none; }
+input, select, textarea {
+  font: inherit; font-size: 17px; width: 100%; min-height: 48px; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--line); background: var(--card); color: var(--text); max-width: 100%;
+}
+input[type=checkbox], input[type=radio] { width: auto; min-height: 0; }
+textarea { min-height: 80px; }
+.hint { font-size: 15px; color: var(--muted); margin: 4px 0 0; }
+.err { color: var(--bad); font-weight: 600; margin: 8px 0 0; }
+.seg { display: flex; border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
+.seg button { flex: 1; border: 0; border-radius: 0; min-width: 0; padding: 10px 6px; }
+.seg button[aria-pressed=true] { background: var(--brand); color: var(--brand-ink); font-weight: 600; }
+.choice { display: grid; gap: 8px; }
+.choice label { display: flex; gap: 10px; align-items: center; border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; margin: 0; min-height: 52px; font-weight: 500; }
+.choice input { width: 22px; height: 22px; }
+.item { display: flex; gap: 6px 10px; align-items: center; flex-wrap: wrap; padding: 10px 0; border-top: 1px solid var(--line); }
+.item:first-child { border-top: 0; }
+.item .dot { width: 12px; height: 12px; border-radius: 50%; flex: none; }
+.item .main { flex: 1 1 150px; min-width: 0; }
+.item .main b { display: block; overflow-wrap: anywhere; }
+.item .side { text-align: right; flex: 0 0 auto; margin-left: auto; display: flex; gap: 4px; flex-wrap: wrap; justify-content: flex-end; align-items: center; }
+.namebtn { display: flex; width: 100%; justify-content: flex-start; text-align: left; font-weight: 700; padding: 6px 0; min-height: 44px; white-space: normal; overflow-wrap: anywhere; word-break: break-word; border: 0; background: none; color: var(--brand); }
+.tapcard b, .sheet-head h2, .card h2, .card h3, .item b, .main div { overflow-wrap: anywhere; word-break: break-word; }
+.tapcard { width: 100%; text-align: left; display: block; padding: 12px; border-radius: var(--radius); background: var(--card); border: 1px solid var(--line); margin: 0 0 10px; }
+.tapcard .row { flex-wrap: nowrap; }
+.chip { display: inline-block; border-radius: 999px; padding: 2px 10px; font-size: 14px; font-weight: 600; background: var(--soft); color: var(--text); max-width: 100%; overflow-wrap: anywhere; }
+.chip.bad { background: var(--bad-soft); color: var(--bad); }
+.chip.warn { background: var(--warn-soft); color: var(--warn); }
+.chip.ok { background: var(--ok-soft); color: var(--ok); }
+.chip.cal { background: var(--warn-soft); color: var(--warn); }
+.actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px; }
+.actions > * { flex: 1 1 130px; }
+.actions.col { flex-direction: column; }
+.actions.col > * { flex: none; width: 100%; }
+.tabs {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 10; display: grid; grid-template-columns: repeat(4, 1fr);
+  background: var(--card); border-top: 1px solid var(--line); padding-bottom: env(safe-area-inset-bottom);
+}
+.tabs button { border: 0; border-radius: 0; background: none; min-height: var(--tabh); flex-direction: column; gap: 2px; font-size: 13px; padding: 6px 2px; color: var(--muted); position: relative; }
+.tabs button svg { width: 24px; height: 24px; }
+.tabs button[aria-current=page] { color: var(--brand); font-weight: 700; }
+.badge { position: absolute; top: 6px; left: 50%; margin-left: 6px; min-width: 20px; height: 20px; border-radius: 10px; background: var(--bad); color: #fff; font-size: 12px; line-height: 20px; padding: 0 5px; font-weight: 700; }
+@media (prefers-color-scheme: dark) { .badge { color: #1a0000; } }
+.sheet-wrap { position: fixed; inset: 0; z-index: 50; background: rgba(0,0,0,.45); display: flex; align-items: flex-end; justify-content: center; }
+.sheet { background: var(--bg); width: 100%; max-width: 640px; max-height: 92vh; max-height: 92dvh; overflow-y: auto; overflow-x: hidden; border-radius: 18px 18px 0 0; padding: 0 14px calc(18px + env(safe-area-inset-bottom)); -webkit-overflow-scrolling: touch; }
+.sheet-head { position: sticky; top: 0; background: var(--bg); display: flex; align-items: center; gap: 8px; padding: 12px 0 8px; z-index: 2; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+.sheet-head h2 { flex: 1; margin: 0; font-size: 19px; overflow-wrap: anywhere; }
+.sheet-head button { min-width: 48px; }
+.sheet.full { max-height: 100vh; max-height: 100dvh; height: 100%; border-radius: 0; }
+.toast { position: fixed; left: 12px; right: 12px; top: calc(env(safe-area-inset-top) + 8px); z-index: 80; background: #111827; color: #fff; border-radius: 12px; padding: 12px 14px; font-size: 16px; box-shadow: 0 6px 20px rgba(0,0,0,.3); max-width: 600px; margin: 0 auto; }
+@media (prefers-color-scheme: dark) { .toast { background: #e5e7eb; color: #111; } }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px; }
+.cal-grid .dow { text-align: center; font-size: 13px; color: var(--muted); font-weight: 600; padding: 2px 0; }
+.cal-nav { min-width: 48px; }
+.cal-day { min-height: 52px; min-width: 44px; padding: 3px 2px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); display: flex; flex-direction: column; align-items: center; justify-content: flex-start; font-size: 15px; min-width: 0; }
+.cal-day.other { opacity: .45; } .cal-day.today { border: 2px solid var(--brand); } .cal-day.sel { background: var(--soft); }
+.cal-day .dots { display: flex; gap: 2px; flex-wrap: wrap; justify-content: center; margin-top: 2px; }
+.cal-day .dots i { width: 7px; height: 7px; border-radius: 50%; display: block; }
+.thumbs { display: flex; gap: 8px; flex-wrap: wrap; }
+.thumb { width: 72px; height: 72px; border-radius: 10px; border: 1px solid var(--line); overflow: hidden; padding: 0; background: var(--soft); font-size: 13px; }
+.thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.viewer img { width: 100%; height: auto; border-radius: 10px; }
+.swatches { display: flex; gap: 8px; flex-wrap: wrap; }
+.swatches label { margin: 0; display: inline-flex; width: 48px; height: 48px; border-radius: 50%; border: 3px solid transparent; align-items: center; justify-content: center; }
+.swatches input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.swatches label span { width: 34px; height: 34px; border-radius: 50%; display: block; }
+.swatches input:checked + span { box-shadow: 0 0 0 3px var(--card), 0 0 0 6px var(--text); }
+.swatches input:focus-visible + span { outline: 3px solid var(--brand); outline-offset: 4px; }
+.mini-row { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 48px; gap: 6px; margin-top: 6px; align-items: center; }
+.mini-row button { padding: 0; min-width: 48px; }
+.help h3 { margin-top: 14px; }
+.help li { margin: 6px 0; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+details summary { min-height: 48px; display: flex; align-items: center; cursor: pointer; font-weight: 600; }
+hr { border: 0; border-top: 1px solid var(--line); margin: 14px 0; }
+.steps { padding-left: 22px; } .steps li { margin: 6px 0; }
+@media (min-width: 560px) { main { padding: 16px; } }
+@media (max-width: 359px) { .cal-grid { margin: 0 -12px; gap: 1px; } .cal-day { border-radius: 4px; } }
+
+/* shown before the app starts; the "still loading?" line only appears after 6 s and needs no JavaScript (B1.2 N4/N5) */
+.loading .late { opacity: 0; animation: fbt-late 0.2s linear 6s forwards; }
+@keyframes fbt-late { to { opacity: 1; } }
+
+</style>
+</head>
+<body>
+<div id="banner" class="banner" role="alert" hidden></div>
+<header class="top"><h1 id="title">Family Bill Tracker</h1></header>
+<main id="view"><div class="card loading" id="loading"><p>Loading your bills…</p><p class="late">Still loading? <a href="./">Tap here to reload.</a> Your bills are saved on this phone.</p></div></main>
+<nav class="tabs" aria-label="Main">
+  <button data-act="tab" data-tab="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home<span class="badge" id="homeBadge" hidden>0</span></button>
+  <button data-act="tab" data-tab="bills"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/></svg>Bills</button>
+  <button data-act="tab" data-tab="calendar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Calendar</button>
+  <button data-act="tab" data-tab="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1"/></svg>Settings</button>
+</nav>
+<div id="toast" class="toast" role="status" hidden></div>
+<noscript><p style="padding:16px">This app needs JavaScript turned on.</p></noscript>
+<!-- version 1.7.0 -->
+
+<!-- ============================ ENGINE (pure logic; tested by tests/engine.test.js) ============================ -->
+<script id="boot" src="boot.js?v=1.7.0"></script>
+<script id="engine" src="engine.js?v=1.7.0"></script>
+
+<!-- ============================ APP ============================ -->
+<script id="app" src="app.js?v=1.7.0"></script>
+</body>
+</html>
